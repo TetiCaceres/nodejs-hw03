@@ -9,3 +9,5 @@ node_modules
 *.db-journal
 
 .DS_Store
+uploads/*
+!uploads/.gitkeep

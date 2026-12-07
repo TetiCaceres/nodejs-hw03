@@ -9,7 +9,7 @@ export const CATEGORIES = ['sale', 'service', 'job', 'other'] as const;
 export const createAnnouncementSchema = z.object({
   title: z.string().min(5).max(50),
   description: z.string().min(10).max(2000),
-  price: z.number().positive(),
+  price: z.coerce.number().positive(),
   category: z.enum(CATEGORIES),
 });
 
@@ -18,6 +18,19 @@ export const updateAnnouncementSchema = createAnnouncementSchema
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided',
   });
+
+// Схеми для документації multipart/form-data (поле image - файл)
+const imageFile = z
+  .string()
+  .openapi({ type: 'string', format: 'binary', description: 'Фото (jpeg, png, webp, gif; до 5 MB)' });
+
+export const createAnnouncementMultipartSchema = createAnnouncementSchema.extend({
+  image: imageFile.optional(),
+});
+
+export const updateAnnouncementMultipartSchema = createAnnouncementSchema.partial().extend({
+  image: imageFile.optional(),
+});
 
 export const idParamSchema = z.object({
   id: z.coerce.number().int().positive(),
@@ -36,6 +49,7 @@ export const announcementResponseSchema = z.object({
   description: z.string(),
   price: z.number(),
   category: z.string(),
+  imageUrl: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   user: userResponseSchema,

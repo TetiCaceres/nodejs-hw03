@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import type { Request, Response, NextFunction } from 'express';
 import type { ZodType } from 'zod';
 
@@ -12,6 +13,8 @@ export const validateBody =
   (schema: ZodType) => (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body);
     if (!result.success) {
+      // multer уже міг зберегти файл на диск - не залишаємо сміття
+      if (req.file) fs.unlink(req.file.path, () => {});
       return res
         .status(400)
         .json({ message: 'Validation error', errors: formatIssues(result.error.issues) });
